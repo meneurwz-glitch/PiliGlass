@@ -15,13 +15,32 @@ class _SpringCurve extends Curve {
 
   static const _zeta = 0.75;
   static const _omega = 10.0;
+  static const _wd = _omega * 0.6614378277661477; // _omega * sqrt(1 - zeta^2)
+
+  /// 弹簧走到这里已到 98.9%，再往后只会越过终点再弹回来
+  static const _landFrom = 0.35;
+
+  /// 原弹簧在 t = 1 落到的值，收尾也收到这里，免得最后一帧偏一点
+  static const _tail = 0.9995;
+
+  static double _spring(double t) {
+    final decay = math.exp(-_zeta * _omega * t);
+    return 1 -
+        decay * (math.cos(_wd * t) + (_zeta * _omega / _wd) * math.sin(_wd * t));
+  }
+
+  /// [_landFrom] 处弹簧的值
+  static final double _from = _spring(_landFrom);
+
+  /// 收尾的衰减系数：解 1 - (1 - _from) * e^(-k (1 - _landFrom)) = _tail
+  static final double _k =
+      -math.log((1 - _tail) / (1 - _from)) / (1 - _landFrom);
 
   @override
   double transformInternal(double t) {
-    const wd = _omega * 0.6614378277661477; // _omega * sqrt(1 - zeta^2)
-    final decay = math.exp(-_zeta * _omega * t);
-    return 1 -
-        decay * (math.cos(wd * t) + (_zeta * _omega / wd) * math.sin(wd * t));
+    if (t <= _landFrom) return _spring(t);
+    // 从 _from 平滑收到终点：指数收敛，单调，不越过 1
+    return 1 - (1 - _from) * math.exp(-_k * (t - _landFrom));
   }
 }
 

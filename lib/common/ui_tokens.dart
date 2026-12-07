@@ -446,9 +446,9 @@ abstract final class UiGlass {
   };
 
   static const shellShadow = BoxShadow(
-    color: Color(0x14000000),
-    offset: Offset(0, 4),
-    blurRadius: 16,
+    color: Color(0x12000000),
+    offset: Offset(0, 3),
+    blurRadius: 8,
   );
   static const panelShadow = BoxShadow(
     color: Color(0x1F000000),
